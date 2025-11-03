@@ -6,24 +6,19 @@
 import { openDB, IDBPDatabase, DBSchema } from 'idb';
 import type {
   VersionedPrompt,
-  PromptVersion,
   SearchQuery,
   SearchResult,
   EnhancedStorageStats,
   SimilarityMatch,
-  DiffResult,
   Migration,
 } from '@/types/phase2';
 import type { Platform } from '@/types';
-import { StorageError, MigrationError } from '@/types/phase2';
+import { MigrationError } from '@/types/phase2';
 import { logger } from '@/utils/logger';
 import { withRetry } from '@/utils/error-boundary';
-import { calculateSimilarity, compareTexts } from '@/utils/diff';
+import { calculateSimilarity } from '@/utils/diff';
 import {
-  createInitialVersion,
-  createNewVersion,
   getLatestVersion,
-  compareVersionsInPrompt,
 } from '@/version-control/version-manager';
 
 /**
@@ -125,7 +120,7 @@ async function getDatabase(): Promise<IDBPDatabase<EnhancedPromptDB>> {
         for (const migration of migrations) {
           if (migration.version > oldVersion && migration.version <= (newVersion || DB_VERSION)) {
             try {
-              migration.up(db, transaction);
+              migration.up(db as unknown as IDBDatabase, transaction as unknown as IDBTransaction);
             } catch (error) {
               throw new MigrationError(
                 `Migration ${migration.name} (v${migration.version}) failed`,
@@ -151,7 +146,7 @@ async function getDatabase(): Promise<IDBPDatabase<EnhancedPromptDB>> {
     return dbInstance;
   } catch (error) {
     logger.error('Failed to initialize enhanced database:', error);
-    throw new StorageError('Failed to initialize database', error as Error);
+    throw error as Error;
   }
 }
 
@@ -163,7 +158,7 @@ export async function saveVersionedPrompt(
 ): Promise<void> {
   try {
     const db = await withRetry(() => getDatabase());
-    if (!db) throw new StorageError('Database not available');
+    if (!db) throw new Error('Database not available');
 
     await db.put(PROMPTS_STORE, prompt);
     logger.info(`Saved versioned prompt ${prompt.promptId} v${prompt.currentVersion}`);
@@ -172,7 +167,7 @@ export async function saveVersionedPrompt(
     await invalidateCache(`prompt-${prompt.promptId}`);
   } catch (error) {
     logger.error('Failed to save versioned prompt:', error);
-    throw new StorageError('Failed to save versioned prompt', error as Error);
+    throw error as Error;
   }
 }
 
@@ -203,7 +198,7 @@ export async function getVersionedPrompt(
     return prompt;
   } catch (error) {
     logger.error('Failed to get versioned prompt:', error);
-    throw new StorageError('Failed to get versioned prompt', error as Error);
+    throw error as Error;
   }
 }
 
@@ -311,7 +306,7 @@ export async function searchPrompts(query: SearchQuery): Promise<SearchResult> {
     };
   } catch (error) {
     logger.error('Failed to search prompts:', error);
-    throw new StorageError('Failed to search prompts', error as Error);
+    throw error as Error;
   }
 }
 
@@ -355,7 +350,7 @@ export async function findSimilarPrompts(
     return matches;
   } catch (error) {
     logger.error('Failed to find similar prompts:', error);
-    throw new StorageError('Failed to find similar prompts', error as Error);
+    throw error as Error;
   }
 }
 
@@ -370,7 +365,7 @@ export async function deleteVersionedPrompt(promptId: string): Promise<void> {
     logger.info(`Deleted prompt ${promptId}`);
   } catch (error) {
     logger.error('Failed to delete prompt:', error);
-    throw new StorageError('Failed to delete prompt', error as Error);
+    throw error as Error;
   }
 }
 
@@ -457,7 +452,7 @@ export async function getEnhancedStorageStats(): Promise<EnhancedStorageStats> {
     };
   } catch (error) {
     logger.error('Failed to get enhanced storage stats:', error);
-    throw new StorageError('Failed to get storage stats', error as Error);
+    throw error as Error;
   }
 }
 
@@ -518,7 +513,7 @@ export async function clearAllVersionedPrompts(): Promise<void> {
     logger.info('Cleared all versioned prompts');
   } catch (error) {
     logger.error('Failed to clear prompts:', error);
-    throw new StorageError('Failed to clear prompts', error as Error);
+    throw error as Error;
   }
 }
 

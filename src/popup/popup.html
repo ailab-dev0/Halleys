@@ -43,13 +43,70 @@
       </div>
     </div>
 
+    <!-- Phase 2: Search and Filter -->
+    <div class="search-container">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search prompts..."
+      >
+      <button class="btn-icon" id="filterBtn" title="Advanced filters">
+        <span>⚙️</span>
+      </button>
+    </div>
+
+    <!-- Phase 2: Advanced Filters Panel (hidden by default) -->
+    <div class="filters-panel" id="filtersPanel" style="display: none;">
+      <div class="filter-group">
+        <label for="platformFilter">Platform:</label>
+        <select id="platformFilter">
+          <option value="">All Platforms</option>
+          <option value="claude">Claude</option>
+          <option value="chatgpt">ChatGPT</option>
+          <option value="gemini">Gemini</option>
+          <option value="grok">Grok</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="categoryFilter">Category:</label>
+        <select id="categoryFilter">
+          <option value="">All Categories</option>
+          <option value="coding">Coding</option>
+          <option value="writing">Writing</option>
+          <option value="analysis">Analysis</option>
+          <option value="creative">Creative</option>
+          <option value="technical">Technical</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>
+          <input type="checkbox" id="favoritesOnlyFilter">
+          Favorites Only
+        </label>
+      </div>
+      <button class="btn-primary btn-small" id="applyFiltersBtn">Apply Filters</button>
+      <button class="btn-secondary btn-small" id="clearFiltersBtn">Clear</button>
+    </div>
+
+    <!-- Phase 2: Action Buttons -->
+    <div class="actions-container">
+      <button class="btn-primary" id="exportBtn" title="Export prompts">
+        📤 Export
+      </button>
+      <button class="btn-primary" id="importBtn" title="Import prompts">
+        📥 Import
+      </button>
+      <button class="btn-secondary" id="clearBtn" title="Clear all prompts">
+        🗑️ Clear All
+      </button>
+    </div>
+
     <!-- Prompt list -->
     <div class="prompt-list-container">
       <div class="section-header">
-        <h2 class="section-title">Recent Prompts</h2>
-        <button class="btn-secondary" id="clearBtn" title="Clear all prompts">
-          Clear All
-        </button>
+        <h2 class="section-title">Prompts</h2>
+        <span class="prompt-count" id="promptCount">0 found</span>
       </div>
 
       <div class="prompt-list" id="promptList">
@@ -58,14 +115,76 @@
 
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">💭</div>
-        <p class="empty-text">No prompts captured yet</p>
-        <p class="empty-hint">Start chatting on supported platforms to capture prompts</p>
+        <p class="empty-text">No prompts found</p>
+        <p class="empty-hint">Try adjusting your search or filters</p>
+      </div>
+    </div>
+
+    <!-- Phase 2: Export Modal -->
+    <div class="modal" id="exportModal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Export Prompts</h3>
+          <button class="modal-close" id="exportModalClose">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Format:</label>
+            <select id="exportFormat">
+              <option value="json">JSON (Complete with versions)</option>
+              <option value="csv">CSV (Latest versions only)</option>
+              <option value="markdown">Markdown (Human-readable)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="exportIncludeVersions">
+              Include version history (Markdown only)
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="exportCancelBtn">Cancel</button>
+          <button class="btn-primary" id="exportConfirmBtn">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 2: Import Modal -->
+    <div class="modal" id="importModal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Import Prompts</h3>
+          <button class="modal-close" id="importModalClose">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Select JSON file:</label>
+            <input type="file" id="importFile" accept=".json">
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="importSkipDuplicates" checked>
+              Skip duplicates (similarity > 95%)
+            </label>
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="importMergeVersions" checked>
+              Merge versions for existing prompts
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="importCancelBtn">Cancel</button>
+          <button class="btn-primary" id="importConfirmBtn">Import</button>
+        </div>
       </div>
     </div>
 
     <!-- Footer -->
     <footer class="footer">
-      <span class="version">v0.1.0 - Phase 1</span>
+      <span class="version">v0.2.0 - Phase 2</span>
     </footer>
   </div>
 

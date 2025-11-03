@@ -80,7 +80,14 @@ export type MessageType =
   | 'GET_RECENT_PROMPTS'
   | 'GET_STORAGE_STATS'
   | 'DELETE_PROMPT'
-  | 'CLEAR_ALL_PROMPTS';
+  | 'CLEAR_ALL_PROMPTS'
+  // Phase 2 message types
+  | 'SEARCH_PROMPTS'
+  | 'FIND_SIMILAR'
+  | 'CHECK_DUPLICATES'
+  | 'EXTRACT_METADATA'
+  | 'EXPORT_DATA'
+  | 'IMPORT_DATA';
 
 /**
  * Base message structure
@@ -138,6 +145,67 @@ export interface ClearAllPromptsMessage extends BaseMessage {
 }
 
 /**
+ * Phase 2: Search prompts message
+ */
+export interface SearchPromptsMessage extends BaseMessage {
+  type: 'SEARCH_PROMPTS';
+  query: Record<string, unknown>; // SearchQuery
+}
+
+/**
+ * Phase 2: Find similar prompts message
+ */
+export interface FindSimilarMessage extends BaseMessage {
+  type: 'FIND_SIMILAR';
+  content: string;
+  threshold?: number;
+  excludeId?: string;
+}
+
+/**
+ * Phase 2: Check duplicates message
+ */
+export interface CheckDuplicatesMessage extends BaseMessage {
+  type: 'CHECK_DUPLICATES';
+  content: string;
+  threshold?: number;
+}
+
+/**
+ * Phase 2: Extract metadata message
+ */
+export interface ExtractMetadataMessage extends BaseMessage {
+  type: 'EXTRACT_METADATA';
+  content: string;
+  platform: Platform;
+  url?: string;
+}
+
+/**
+ * Phase 2: Export data message
+ */
+export interface ExportDataMessage extends BaseMessage {
+  type: 'EXPORT_DATA';
+  format: 'json' | 'csv' | 'markdown';
+  promptIds?: string[];
+  options?: {
+    format?: 'json' | 'csv' | 'markdown';
+    includeVersions?: boolean;
+    includeMetadata?: boolean;
+  };
+}
+
+/**
+ * Phase 2: Import data message
+ */
+export interface ImportDataMessage extends BaseMessage {
+  type: 'IMPORT_DATA';
+  data: string;
+  format: 'json';
+  options?: Record<string, unknown>; // Import options
+}
+
+/**
  * Union type of all message types
  */
 export type ExtensionMessage =
@@ -146,7 +214,14 @@ export type ExtensionMessage =
   | GetRecentPromptsMessage
   | GetStorageStatsMessage
   | DeletePromptMessage
-  | ClearAllPromptsMessage;
+  | ClearAllPromptsMessage
+  // Phase 2 messages
+  | SearchPromptsMessage
+  | FindSimilarMessage
+  | CheckDuplicatesMessage
+  | ExtractMetadataMessage
+  | ExportDataMessage
+  | ImportDataMessage;
 
 /**
  * Response wrapper for message handlers

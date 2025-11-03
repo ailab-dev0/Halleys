@@ -3,7 +3,7 @@
  * Used for comparing prompt versions and detecting changes
  */
 
-import type { DiffChunk, DiffOperation, DiffResult } from '@/types/phase2';
+import type { DiffChunk, DiffResult } from '@/types/phase2';
 import { logger } from './logger';
 
 /**
@@ -263,7 +263,7 @@ export function determineChangeType(similarity: number): 'major' | 'minor' | 'pa
  * Apply a diff to reconstruct text
  * Useful for validation and testing
  */
-export function applyDiff(originalText: string, chunks: DiffChunk[]): string {
+export function applyDiff(_originalText: string, chunks: DiffChunk[]): string {
   let result = '';
   let originalPos = 0;
 

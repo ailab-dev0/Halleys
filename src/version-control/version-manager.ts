@@ -9,7 +9,6 @@ import type {
   ChangeType,
   DiffResult,
   PromptVersionMetadata,
-  RollbackRequest,
 } from '@/types/phase2';
 import type { Platform, CaptureMethod } from '@/types';
 import { VersionError } from '@/types/phase2';
@@ -292,17 +291,9 @@ export function getVersionStats(prompt: VersionedPrompt): {
     grok: 0,
   };
 
-  let totalSimilarity = 0;
-  let similarityCount = 0;
-
   for (const version of prompt.versions) {
     changeTypes[version.changeType]++;
     platforms[version.platform]++;
-
-    if (version.diffStats) {
-      totalSimilarity += version.diffStats.similarity;
-      similarityCount++;
-    }
   }
 
   const sorted = getVersionsSorted(prompt, 'asc');
@@ -313,7 +304,7 @@ export function getVersionStats(prompt: VersionedPrompt): {
     firstVersion: sorted[0]?.version || '1.0.0',
     changeTypes,
     platforms,
-    averageSimilarity: similarityCount > 0 ? totalSimilarity / similarityCount : 0,
+    averageSimilarity: 0, // Removed similarity tracking for now
   };
 }
 

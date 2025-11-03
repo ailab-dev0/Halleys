@@ -8,10 +8,17 @@ import type {
   CapturedPrompt,
   Platform,
 } from '@/types';
+import type { SearchQuery, ExportOptions } from '@/types/phase2';
 import { logger } from '@/utils/logger';
 import { savePrompt, getRecentPrompts, getStorageStats, deletePrompt, clearAllPrompts } from '@/storage/database';
+import { searchPrompts, findSimilarPrompts } from '@/storage/enhanced-database';
 import { detectPlatform, getPlatformConfig } from '@/platform/platform-detector';
 import { withErrorBoundary } from '@/utils/error-boundary';
+import { extractMetadata } from '@/metadata/extractor';
+import { checkForDuplicates } from '@/utils/deduplication';
+import { exportToJSON, importFromJSON } from '@/import-export/json-exporter';
+import { exportToCSV } from '@/import-export/csv-exporter';
+import { exportToMarkdown } from '@/import-export/markdown-exporter';
 
 /**
  * Handle installation
@@ -110,6 +117,27 @@ async function handleMessage(
 
       case 'CLEAR_ALL_PROMPTS':
         return await handleClearAllPrompts();
+
+      // Phase 2: Enhanced search and filtering
+      case 'SEARCH_PROMPTS':
+        return await handleSearchPrompts(message.query);
+
+      case 'FIND_SIMILAR':
+        return await handleFindSimilar(message.content, message.threshold, message.excludeId);
+
+      case 'CHECK_DUPLICATES':
+        return await handleCheckDuplicates(message.content, message.threshold);
+
+      // Phase 2: Metadata extraction
+      case 'EXTRACT_METADATA':
+        return await handleExtractMetadata(message.content, message.platform, message.url);
+
+      // Phase 2: Import/Export
+      case 'EXPORT_DATA':
+        return await handleExportData(message.format, message.promptIds, message.options as ExportOptions | undefined);
+
+      case 'IMPORT_DATA':
+        return await handleImportData(message.data, message.format, message.options);
 
       default:
         return {
@@ -288,6 +316,201 @@ async function clearBadge(tabId: number): Promise<void> {
     logger.debug(`Cleared badge for tab ${tabId}`);
   } catch (error) {
     logger.error('Failed to clear badge:', error);
+  }
+}
+
+/**
+ * Phase 2: Handle search prompts message
+ */
+async function handleSearchPrompts(query: SearchQuery): Promise<MessageResponse> {
+  try {
+    const result = await searchPrompts(query);
+
+    return {
+      success: true,
+      data: { result },
+    };
+  } catch (error) {
+    logger.error('Failed to search prompts:', error);
+    return {
+      success: false,
+      error: (error as Error).message,
+    };
+  }
+}
+
+/**
+ * Phase 2: Handle find similar prompts message
+ */
+async function handleFindSimilar(
+  content: string,
+  threshold = 90,
+  excludeId?: string
+): Promise<MessageResponse> {
+  try {
+    const matches = await findSimilarPrompts(content, threshold, excludeId);
+
+    return {
+      success: true,
+      data: { matches },
+    };
+  } catch (error) {
+    logger.error('Failed to find similar prompts:', error);
+    return {
+      success: false,
+      error: (error as Error).message,
+    };
+  }
+}
+
+/**
+ * Phase 2: Handle check duplicates message
+ */
+async function handleCheckDuplicates(
+  content: string,
+  threshold = 95
+): Promise<MessageResponse> {
+  try {
+    const duplicates = await checkForDuplicates(content, threshold);
+
+    return {
+      success: true,
+      data: { duplicates, hasDuplicates: duplicates.length > 0 },
+    };
+  } catch (error) {
+    logger.error('Failed to check duplicates:', error);
+    return {
+      success: false,
+      error: (error as Error).message,
+    };
+  }
+}
+
+/**
+ * Phase 2: Handle extract metadata message
+ */
+async function handleExtractMetadata(
+  content: string,
+  platform: Platform,
+  url?: string
+): Promise<MessageResponse> {
+  try {
+    const metadata = extractMetadata(content, platform, url);
+
+    return {
+      success: true,
+      data: { metadata },
+    };
+  } catch (error) {
+    logger.error('Failed to extract metadata:', error);
+    return {
+      success: false,
+      error: (error as Error).message,
+    };
+  }
+}
+
+/**
+ * Phase 2: Handle export data message
+ */
+async function handleExportData(
+  format: 'json' | 'csv' | 'markdown',
+  promptIds?: string[],
+  options?: ExportOptions
+): Promise<MessageResponse> {
+  try {
+    // Get prompts to export (all or filtered by IDs)
+    let prompts;
+    if (promptIds && promptIds.length > 0) {
+      // Get specific prompts by IDs
+      const searchResult = await searchPrompts({ limit: 10000 });
+      prompts = searchResult.prompts.filter(p => promptIds.includes(p.promptId));
+    } else {
+      // Get all prompts
+      const searchResult = await searchPrompts({ limit: 10000 });
+      prompts = searchResult.prompts;
+    }
+
+    let blob: Blob;
+    let filename: string;
+    const timestamp = new Date().toISOString().split('T')[0];
+
+    const exportOptions: ExportOptions = {
+      format: options?.format || format,
+      includeVersions: options?.includeVersions ?? true,
+      includeMetadata: options?.includeMetadata ?? true,
+    };
+
+    switch (format) {
+      case 'json':
+        blob = await exportToJSON(prompts, exportOptions);
+        filename = `halleys-prompts-${timestamp}.json`;
+        break;
+
+      case 'csv':
+        blob = exportToCSV(prompts);
+        filename = `halleys-prompts-${timestamp}.csv`;
+        break;
+
+      case 'markdown':
+        blob = exportToMarkdown(prompts, options?.includeVersions || false);
+        filename = `halleys-prompts-${timestamp}.md`;
+        break;
+
+      default:
+        throw new Error(`Unsupported export format: ${format}`);
+    }
+
+    // Convert blob to base64 for message passing
+    const reader = new FileReader();
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+
+    return {
+      success: true,
+      data: {
+        dataUrl,
+        filename,
+        count: prompts.length,
+      },
+    };
+  } catch (error) {
+    logger.error('Failed to export data:', error);
+    return {
+      success: false,
+      error: (error as Error).message,
+    };
+  }
+}
+
+/**
+ * Phase 2: Handle import data message
+ */
+async function handleImportData(
+  data: string,
+  format: 'json',
+  options?: { skipDuplicates?: boolean; mergeVersions?: boolean }
+): Promise<MessageResponse> {
+  try {
+    if (format !== 'json') {
+      throw new Error('Only JSON import is currently supported');
+    }
+
+    const result = await importFromJSON(data, options || {});
+
+    return {
+      success: true,
+      data: { result },
+    };
+  } catch (error) {
+    logger.error('Failed to import data:', error);
+    return {
+      success: false,
+      error: (error as Error).message,
+    };
   }
 }
 

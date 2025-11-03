@@ -93,15 +93,23 @@ export function extractMetadata(content: string, platform: Platform, url?: strin
   const promptType = detectPromptType(content);
   const keywords = extractKeywords(content, 5);
 
-  return {
+  const result: ExtractedMetadata = {
     suggestedTitle,
     suggestedCategory,
     suggestedTags,
-    detectedModel,
-    detectedLanguages: detectedLanguages.length > 0 ? detectedLanguages : undefined,
     promptType,
     keywords,
   };
+
+  if (detectedModel) {
+    result.detectedModel = detectedModel;
+  }
+
+  if (detectedLanguages.length > 0) {
+    result.detectedLanguages = detectedLanguages;
+  }
+
+  return result;
 }
 
 /**

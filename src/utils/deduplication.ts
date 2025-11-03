@@ -4,7 +4,6 @@
  */
 
 import type { VersionedPrompt, SimilarityMatch } from '@/types/phase2';
-import { DuplicateError } from '@/types/phase2';
 import { logger } from '@/utils/logger';
 import { calculateSimilarity, generateHash } from '@/utils/diff';
 import { getLatestVersion } from '@/version-control/version-manager';

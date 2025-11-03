@@ -37,13 +37,13 @@ export async function exportToJSON(
 
     if (!options.includeMetadata) {
       // Strip some metadata if not included
-      filtered = prompts.map(p => ({
-        ...p,
-        metadata: {
-          ...p.metadata,
-          description: undefined,
-        },
-      }));
+      filtered = prompts.map(p => {
+        const { description: _description, ...restMetadata } = p.metadata;
+        return {
+          ...p,
+          metadata: restMetadata,
+        };
+      });
     }
 
     if (!options.includeVersions) {

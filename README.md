@@ -1,19 +1,29 @@
 # ☄️ Halleys - Multi-Platform AI Prompt Manager
 
-**Phase 1: Foundation** - Version 0.1.0
+**Phase 2: Version Control & Enhanced Features** - Version 0.2.0
 
 A privacy-first browser extension that intelligently manages, versions, and optimizes prompts across Claude, ChatGPT, Gemini, and Grok.
 
 ---
 
-## 🎯 Phase 1 Overview
+## 🎯 Features
 
-Phase 1 establishes the foundational architecture with:
+### Phase 1: Foundation ✅
 - ✅ Platform detection for 4 major AI platforms
 - ✅ Basic prompt capture on submission
 - ✅ IndexedDB storage layer
 - ✅ Clean, minimalist popup UI
 - ✅ Privacy-first, client-side only processing
+
+### Phase 2: Version Control & Enhanced Features ✅
+- ✅ **Git-like Version Control**: Semantic versioning (major.minor.patch) with automatic change detection
+- ✅ **Smart Metadata Extraction**: Auto-categorization, language detection, keyword extraction, auto-tagging
+- ✅ **Advanced Search & Filtering**: Full-text search, filter by platform/category/tags/favorites
+- ✅ **Deduplication**: Automatic duplicate detection with configurable similarity thresholds
+- ✅ **Import/Export**: JSON (full data), CSV (flattened), Markdown (human-readable)
+- ✅ **Enhanced Storage**: Indexed queries, 5-minute caching, database migrations
+- ✅ **Diff Algorithm**: Character-level diff with similarity calculation
+- ✅ **Comprehensive Tests**: 73 tests covering all Phase 2 functionality
 
 ---
 
@@ -99,7 +109,7 @@ npm run lint
 Halleys/
 ├── src/
 │   ├── background/
-│   │   └── service-worker.ts        # Background service worker
+│   │   └── service-worker.ts        # Background service worker (Phase 2 integrated)
 │   ├── content/
 │   │   ├── base-content-script.ts   # Base content script class
 │   │   ├── claude.ts                # Claude-specific script
@@ -110,12 +120,23 @@ Halleys/
 │   │   ├── platform-configs.ts      # Platform configurations
 │   │   └── platform-detector.ts     # Platform detection engine
 │   ├── popup/
-│   │   ├── popup.html               # Popup HTML
+│   │   ├── popup.html               # Popup HTML (Phase 2 UI)
 │   │   ├── popup.css                # Popup styles
 │   │   └── popup.ts                 # Popup logic
 │   ├── storage/
-│   │   ├── database.ts              # IndexedDB wrapper
-│   │   └── chrome-storage.ts        # Chrome storage wrapper
+│   │   ├── database.ts              # IndexedDB wrapper (Phase 1)
+│   │   └── enhanced-database.ts     # Phase 2: Enhanced storage with search
+│   ├── version-control/
+│   │   └── version-manager.ts       # Phase 2: Semantic versioning
+│   ├── metadata/
+│   │   └── extractor.ts             # Phase 2: Metadata extraction
+│   ├── import-export/
+│   │   ├── json-exporter.ts         # Phase 2: JSON import/export
+│   │   ├── csv-exporter.ts          # Phase 2: CSV export
+│   │   └── markdown-exporter.ts     # Phase 2: Markdown export
+│   ├── utils/
+│   │   ├── diff.ts                  # Phase 2: Diff algorithm
+│   │   └── deduplication.ts         # Phase 2: Duplicate detection
 │   ├── test/
 │   │   ├── setup.ts                 # Test setup
 │   │   ├── platform-detector.test.ts
