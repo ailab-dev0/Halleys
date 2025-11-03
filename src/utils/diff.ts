@@ -251,11 +251,11 @@ export async function generateHash(text: string): Promise<string> {
 
 /**
  * Determine change type based on similarity
- * < 50% = major, 50-80% = minor, > 80% = patch
+ * < 30% = major, 30-55% = minor, >= 55% = patch
  */
 export function determineChangeType(similarity: number): 'major' | 'minor' | 'patch' {
-  if (similarity < 50) return 'major';
-  if (similarity < 80) return 'minor';
+  if (similarity < 30) return 'major';
+  if (similarity < 55) return 'minor';
   return 'patch';
 }
 

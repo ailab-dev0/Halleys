@@ -67,17 +67,17 @@ describe('Diff Algorithm', () => {
 
   describe('determineChangeType', () => {
     it('should detect major changes', () => {
-      expect(determineChangeType(30)).toBe('major');
-      expect(determineChangeType(49)).toBe('major');
+      expect(determineChangeType(20)).toBe('major');
+      expect(determineChangeType(29)).toBe('major');
     });
 
     it('should detect minor changes', () => {
-      expect(determineChangeType(50)).toBe('minor');
-      expect(determineChangeType(79)).toBe('minor');
+      expect(determineChangeType(30)).toBe('minor');
+      expect(determineChangeType(54)).toBe('minor');
     });
 
     it('should detect patch changes', () => {
-      expect(determineChangeType(80)).toBe('patch');
+      expect(determineChangeType(55)).toBe('patch');
       expect(determineChangeType(95)).toBe('patch');
       expect(determineChangeType(100)).toBe('patch');
     });

@@ -100,7 +100,7 @@ describe('Version Manager', () => {
 
       expect(result.changeType).toBe('patch');
       expect(result.version).toBe('1.0.1');
-      expect(result.similarity).toBeGreaterThan(80);
+      expect(result.similarity).toBeGreaterThan(55); // Adjusted for character-level similarity
     });
 
     it('should suggest minor for moderate changes', () => {
@@ -112,8 +112,8 @@ describe('Version Manager', () => {
 
       expect(result.changeType).toBe('minor');
       expect(result.version).toBe('1.1.0');
-      expect(result.similarity).toBeGreaterThan(50);
-      expect(result.similarity).toBeLessThan(80);
+      expect(result.similarity).toBeGreaterThan(30); // Adjusted for character-level similarity
+      expect(result.similarity).toBeLessThan(55);
     });
 
     it('should suggest major for significant changes', () => {
