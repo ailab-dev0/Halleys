@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Comet head -->
+  <circle cx="20.8" cy="11.2" r="8" fill="url(#grad)" />
+
+  <!-- Comet tail -->
+  <path d="M 16 14.4 Q 9.6 19.2 4.8 24"
+        stroke="url(#grad)"
+        stroke-width="2.56"
+        fill="none"
+        stroke-linecap="round"
+        opacity="0.7" />
+  <path d="M 17.6 16 Q 11.2 20.8 6.4 27.2"
+        stroke="url(#grad)"
+        stroke-width="1.92"
+        fill="none"
+        stroke-linecap="round"
+        opacity="0.5" />
+
+  <!-- Sparkles -->
+  <circle cx="22.4" cy="8" r="1.28" fill="#fff" opacity="0.8" />
+  <circle cx="24" cy="12.8" r="0.96" fill="#fff" opacity="0.6" />
+</svg>

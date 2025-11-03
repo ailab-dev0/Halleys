@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Halleys - AI Prompt Manager</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="title">
+        <span class="icon">☄️</span>
+        Halleys
+      </h1>
+      <div class="stats" id="stats">
+        <span class="stat-item" id="totalPrompts">0 prompts</span>
+      </div>
+    </header>
+
+    <!-- Platform indicators -->
+    <div class="platform-indicators" id="platformIndicators">
+      <div class="platform-badge" data-platform="claude">
+        <span class="badge-dot"></span>
+        <span class="badge-label">Claude</span>
+        <span class="badge-count" id="claudeCount">0</span>
+      </div>
+      <div class="platform-badge" data-platform="chatgpt">
+        <span class="badge-dot"></span>
+        <span class="badge-label">ChatGPT</span>
+        <span class="badge-count" id="chatgptCount">0</span>
+      </div>
+      <div class="platform-badge" data-platform="gemini">
+        <span class="badge-dot"></span>
+        <span class="badge-label">Gemini</span>
+        <span class="badge-count" id="geminiCount">0</span>
+      </div>
+      <div class="platform-badge" data-platform="grok">
+        <span class="badge-dot"></span>
+        <span class="badge-label">Grok</span>
+        <span class="badge-count" id="grokCount">0</span>
+      </div>
+    </div>
+
+    <!-- Prompt list -->
+    <div class="prompt-list-container">
+      <div class="section-header">
+        <h2 class="section-title">Recent Prompts</h2>
+        <button class="btn-secondary" id="clearBtn" title="Clear all prompts">
+          Clear All
+        </button>
+      </div>
+
+      <div class="prompt-list" id="promptList">
+        <!-- Prompts will be inserted here -->
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">💭</div>
+        <p class="empty-text">No prompts captured yet</p>
+        <p class="empty-hint">Start chatting on supported platforms to capture prompts</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span class="version">v0.1.0 - Phase 1</span>
+    </footer>
+  </div>
+
+  <script type="module" src="popup.ts"></script>
+</body>
+</html>
